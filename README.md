@@ -62,6 +62,30 @@ button, SwiftUI previews, or code signing / entitlements (needed later for the
 dictation and music tabs). Recommended VS Code extensions are in
 `.vscode/extensions.json` (the Swift language extension + Claude Code).
 
+## Git workflow
+
+`main` is only ever a build that ran. Everything else happens on a branch:
+
+```bash
+git switch -c feat/shelf-tab      # one branch per piece of work
+swift build                       # never commit a branch that doesn't build
+git push -u origin feat/shelf-tab
+gh pr create                      # read the diff, then merge on GitHub
+```
+
+Branch prefixes match the commit types: `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`.
+Commits are conventional — `type(scope): short description`.
+
+If something goes wrong, the branch is the undo button. `git switch main` puts you back
+on the last known-good state; delete the branch and nothing was lost.
+
+A `pre-push` hook in `.githooks/` refuses direct pushes to `main` and any force push.
+It's enabled in this clone already; after a fresh clone, turn it on with:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Project layout
 
 ```
