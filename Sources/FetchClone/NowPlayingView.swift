@@ -40,8 +40,8 @@ struct NowPlayingView: View {
             }
             .frame(maxWidth: .infinity)
 
-            ActivityBars(active: track.isPlaying, maxHeight: 22)
-                .frame(width: 26)
+            Waveform(active: track.isPlaying)
+                .frame(height: contentHeight * 0.62)
         }
     }
 
