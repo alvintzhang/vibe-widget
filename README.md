@@ -14,7 +14,8 @@ Working now:
   with a status dot: red = working, green = idle, gray = stale. Picks up sessions from
   any frontend, terminal *or* VS Code.
 - **Now Playing page** — Spotify and Music, with artwork, a draggable scrubber,
-  play/pause, next, previous, and a waveform that runs while audio is playing.
+  play/pause, next, previous, and a waveform that travels left to right on the beat
+  while audio is playing.
 - **Shelf page** — drag files onto the notch to park them, drag them back out anywhere.
   Each tile shows the file's actual contents, not a generic icon: an image shows the
   image, a PDF shows page one, an MP3 shows its cover art. Filename underneath, ✕ on
@@ -32,9 +33,20 @@ keeps working after you move or delete the original, and clearing the shelf neve
 your own files. It reloads from that folder on launch — whatever's parked stays parked
 across restarts.
 
-The waveform is synthetic, not a real audio analysis. Spotify exposes no signal to tap,
-and reading system audio means ScreenCaptureKit plus a Screen Recording prompt. It
-tracks play/pause honestly; it doesn't track the music.
+### The waveform
+
+A wave travels left to right across the bars, one crest per beat, and the collapsed
+indicator beside the notch runs the same wave in miniature.
+
+The beat is a steady 120 BPM, **not** the song's tempo. Nothing local will tell us the
+real one: Spotify's scripting dictionary has no tempo field, Music.app's `bpm` is a
+user-editable ID3 tag that reads 0 on nearly every track, and the Spotify Web API's
+audio-features endpoint needs OAuth and has been closed to new client IDs since November
+2024. Reading the actual audio means ScreenCaptureKit and a Screen Recording prompt.
+
+`Tempo` in [Waveform.swift](Sources/VibeWidget/Waveform.swift) is the seam — give it a
+real BPM from any source and every wave in the app follows without touching the drawing
+code. Play/pause is tracked honestly, and the animation stops outright when nothing plays.
 
 If the page says "Nothing playing" while something clearly is, run with
 `VIBEWIDGET_DEBUG=1` to print the underlying AppleScript error.
@@ -95,10 +107,10 @@ Sources/VibeWidget/
   NotchPanel.swift      - the borderless window that draws over the menu bar
   NotchShape.swift      - square top corners, rounded bottom — the body that drops down
   ContentView.swift     - SwiftUI shell: collapsed indicators, top strip, tab switcher
-  ActivityBars.swift    - the bouncing bars, shared by both pages
+  ActivityBars.swift    - the bouncing bars, on the Agents and Shelf indicators
   AgentsView.swift      - Agents page: the session list
   NowPlayingView.swift  - Now Playing page: artwork, scrubber, transport
-  Waveform.swift        - the animated bars on the Now Playing page (decorative)
+  Waveform.swift        - Tempo seam + the travelling wave (Now Playing and collapsed)
   ShelfView.swift       - Shelf page: tiles, drop target, drag-out, shared drop plumbing
   ShelfStore.swift      - parked files on disk + QuickLook content thumbnails
   DropCatcher.swift     - tiny always-live window over the notch that catches a drag

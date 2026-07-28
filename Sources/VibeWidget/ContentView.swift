@@ -60,7 +60,7 @@ private struct CollapsedView: View {
 
             Color.clear.frame(width: metrics.notchWidth)
 
-            ActivityBars(active: isActive, color: tint, maxHeight: 14)
+            rightIndicator
                 .frame(width: metrics.flank, alignment: .leading)
                 .padding(.leading, 6)
 
@@ -79,6 +79,23 @@ private struct CollapsedView: View {
 
     private var tint: Color {
         notch.tab == .agents ? store.summaryColor : .white
+    }
+
+    // Music gets a miniature of the Now Playing waveform — same wave, same beat, just
+    // fewer bars and one crest instead of two, so it stays legible at 31pt wide. The
+    // other two tabs keep the bouncing bars; nothing about them changes.
+    @ViewBuilder private var rightIndicator: some View {
+        if notch.tab == .music {
+            Waveform(active: isActive,
+                     barCount: 9,
+                     color: tint,
+                     barWidth: 2,
+                     spacing: 1.6,
+                     crests: 1)
+                .frame(height: 14)
+        } else {
+            ActivityBars(active: isActive, color: tint, maxHeight: 14)
+        }
     }
 
     @ViewBuilder private var leftIndicator: some View {
