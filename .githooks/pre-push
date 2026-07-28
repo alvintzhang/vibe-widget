@@ -1,0 +1,27 @@
+#!/bin/sh
+# Blocks pushing straight to main, and blocks any force push.
+#
+# GitHub's own branch protection needs Pro on a private repo, so this is the
+# stand-in. It applies to me and to Claude equally.
+#
+# Enable after a fresh clone with:  git config core.hooksPath .githooks
+# Genuine one-off override:         git push --no-verify
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+    case "$remote_ref" in
+        refs/heads/main)
+            echo "pre-push: refusing to push directly to main." >&2
+            echo "          Push a branch and open a PR, or merge on GitHub." >&2
+            exit 1
+            ;;
+    esac
+
+    # A non-fast-forward push rewrites history someone may already have.
+    if [ "$remote_sha" != "0000000000000000000000000000000000000000" ] \
+        && ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+        echo "pre-push: refusing to force push $remote_ref." >&2
+        exit 1
+    fi
+done
+
+exit 0
