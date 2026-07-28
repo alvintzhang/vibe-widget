@@ -5,18 +5,25 @@ import AppKit
 struct MusicAppProvider: NowPlayingProvider {
     let source: MediaSource = .music
 
+    // See SpotifyProvider: `st` is an AppleScript ordinal word and won't compile.
     private static let readScript = """
     tell application id "com.apple.Music"
-        set st to (player state as text)
-        if st is "stopped" then return "stopped"
-        set ct to current track
-        set tid to ""
+        set playState to (player state as text)
+        if playState is "stopped" then return "stopped"
+        set trk to current track
+        set trackKey to ""
         try
-            set tid to (persistent ID of ct) as text
+            set trackKey to (persistent ID of trk) as text
         end try
-        return st & "~|~" & (name of ct) & "~|~" & (artist of ct) & "~|~" ¬
-            & (album of ct) & "~|~" & ((duration of ct) as text) & "~|~" ¬
-            & ((player position) as text) & "~|~" & tid
+        return \(AppleScriptBridge.join([
+            "playState",
+            "(name of trk)",
+            "(artist of trk)",
+            "(album of trk)",
+            "((duration of trk) as text)",
+            "((player position) as text)",
+            "trackKey",
+        ]))
     end tell
     """
 

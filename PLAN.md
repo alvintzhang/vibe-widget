@@ -198,6 +198,15 @@ Implementation notes worth remembering:
   is not thread-safe.
 - Each read is one script returning a `~|~`-joined string, parsed in the provider.
   Spotify reports duration in **milliseconds**, Music in **seconds**.
+- **`st` is a reserved word.** `set st to (player state as text)` is a *compile* error
+  (-2741, "Expected expression but found st") because `st`/`nd`/`rd`/`th` are
+  AppleScript's ordinal suffixes. Cost me the whole first version of both providers:
+  the script never compiled, `run` returned nil, and the UI showed "Nothing playing" —
+  identical to the app being closed. Use `playState` / `trk`, never two-letter names.
+- Related: don't hand-write the long `a & "~|~" & b` return line with `¬` continuations.
+  `AppleScriptBridge.join` emits it as one line from a Swift array instead.
+- Set `FETCHCLONE_DEBUG=1` to print script errors to stderr (each distinct code once).
+  Without it a denied permission and a syntax error both look like silence.
 - AppleScript formats reals with the *system* decimal separator, so "3,07" comes back on
   a comma locale. `AppleScriptBridge.number` normalizes before `Double()`.
 - Always pre-check `NSWorkspace.shared.runningApplications` for the bundle ID before any

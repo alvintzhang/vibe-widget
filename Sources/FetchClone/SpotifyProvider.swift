@@ -7,18 +7,28 @@ import AppKit
 struct SpotifyProvider: NowPlayingProvider {
     let source: MediaSource = .spotify
 
+    // Variable names matter here: `st`, `nd`, `rd`, `th` and `id` are AppleScript
+    // ordinal/reserved words, and `set st to ...` is a compile error, not a runtime one.
+    // The whole script silently returns nothing if you trip on that.
     private static let readScript = """
     tell application id "com.spotify.client"
-        set st to (player state as text)
-        if st is "stopped" then return "stopped"
-        set ct to current track
+        set playState to (player state as text)
+        if playState is "stopped" then return "stopped"
+        set trk to current track
         set artURL to ""
         try
-            set artURL to (artwork url of ct) as text
+            set artURL to (artwork url of trk) as text
         end try
-        return st & "~|~" & (name of ct) & "~|~" & (artist of ct) & "~|~" ¬
-            & (album of ct) & "~|~" & ((duration of ct) as text) & "~|~" ¬
-            & ((player position) as text) & "~|~" & ((id of ct) as text) & "~|~" & artURL
+        return \(AppleScriptBridge.join([
+            "playState",
+            "(name of trk)",
+            "(artist of trk)",
+            "(album of trk)",
+            "((duration of trk) as text)",
+            "((player position) as text)",
+            "((id of trk) as text)",
+            "artURL",
+        ]))
     end tell
     """
 

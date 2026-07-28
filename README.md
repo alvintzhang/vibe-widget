@@ -13,9 +13,16 @@ Working now:
 - **Agents page** — live FSEvents watch on `~/.claude/projects/`, one row per session
   with a status dot: red = working, green = idle, gray = stale. Picks up sessions from
   any frontend, terminal *or* VS Code.
-- **Now Playing page** — Spotify and Music, with artwork, a draggable scrubber, and
-  play/pause, next, previous.
+- **Now Playing page** — Spotify and Music, with artwork, a draggable scrubber,
+  play/pause, next, previous, and a waveform that runs while audio is playing.
 - Switch pages with the two buttons in the strip left of the notch.
+
+The waveform is synthetic, not a real audio analysis. Spotify exposes no signal to tap,
+and reading system audio means ScreenCaptureKit plus a Screen Recording prompt. It
+tracks play/pause honestly; it doesn't track the music.
+
+If the page says "Nothing playing" while something clearly is, run with
+`FETCHCLONE_DEBUG=1` to print the underlying AppleScript error.
 
 ### Automation permission
 
