@@ -1,11 +1,11 @@
 # FetchClone
 
 A personal macOS notch/menu-bar widget that monitors local Claude Code / Codex
-sessions and what's playing, plus (planned) a drag-and-drop file shelf.
+sessions and what's playing, with a drag-and-drop file shelf.
 
 See [PLAN.md](PLAN.md) for the full design and milestones.
 
-## Status: Milestone M1 / M2 / M4
+## Status: Milestone M1 / M2 / M4 / M4.5
 
 Working now:
 - Lives *in* the notch. Collapsed, it's two small indicators either side of the camera
@@ -15,7 +15,22 @@ Working now:
   any frontend, terminal *or* VS Code.
 - **Now Playing page** — Spotify and Music, with artwork, a draggable scrubber,
   play/pause, next, previous, and a waveform that runs while audio is playing.
-- Switch pages with the two buttons in the strip left of the notch.
+- **Shelf page** — drag files onto the notch to park them, drag them back out anywhere.
+  Each tile shows the file's actual contents, not a generic icon: an image shows the
+  image, a PDF shows page one, an MP3 shows its cover art. Filename underneath, ✕ on
+  hover to remove.
+- Switch pages with the three buttons in the strip left of the notch.
+
+### The shelf
+
+Drag a file toward the notch and the panel drops open on the Shelf by itself — you can't
+hover first when your hand is already holding something, so a drag arriving is what
+triggers it. Let go anywhere over the panel, or straight onto the notch.
+
+Files are **copied** into `~/Library/Application Support/FetchClone/shelf/`, so the shelf
+keeps working after you move or delete the original, and clearing the shelf never touches
+your own files. It reloads from that folder on launch — whatever's parked stays parked
+across restarts.
 
 The waveform is synthetic, not a real audio analysis. Spotify exposes no signal to tap,
 and reading system audio means ScreenCaptureKit plus a Screen Recording prompt. It
@@ -83,6 +98,10 @@ Sources/FetchClone/
   ActivityBars.swift    - the bouncing bars, shared by both pages
   AgentsView.swift      - Agents page: the session list
   NowPlayingView.swift  - Now Playing page: artwork, scrubber, transport
+  Waveform.swift        - the animated bars on the Now Playing page (decorative)
+  ShelfView.swift       - Shelf page: tiles, drop target, drag-out, shared drop plumbing
+  ShelfStore.swift      - parked files on disk + QuickLook content thumbnails
+  DropCatcher.swift     - tiny always-live window over the notch that catches a drag
   SessionStore.swift    - ObservableObject the UI binds to
   SessionWatcher.swift  - FSEvents watcher on ~/.claude/projects
   TranscriptScanner.swift - finds the newest transcript per project

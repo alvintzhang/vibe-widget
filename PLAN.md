@@ -222,17 +222,43 @@ Implementation notes worth remembering:
   Deny it and every script silently returns nothing — the page just reads "Nothing
   playing". Reset with `tccutil reset AppleEvents`.
 
-### M4.5 — Shelf tab (drag-and-drop file staging)
-- Third tab: a grid/list of "parked" items.
-- **Drop in:** the widget is a drop destination (`.dropDestination` / AppKit
-  `NSDraggingDestination`). Dropping files, images, or text copies them into a temp
-  store (`~/Library/Application Support/<app>/shelf/` or the app's tmp dir) and shows
-  a thumbnail.
-- **Drag out:** each parked item is a drag source (`.draggable` / `NSFilePromiseProvider`)
-  so I can drag it onto any other app's window — Finder, Mail, a browser upload field.
+### M4.5 — Shelf tab (drag-and-drop file staging) ✅ DONE
+- Third tab: a horizontal row of "parked" items, each a content thumbnail plus its
+  filename, with an ✕ on hover.
+- **Drop in:** dropping files copies them into
+  `~/Library/Application Support/FetchClone/shelf/` and shows a thumbnail.
+- **Drag out:** each tile is a drag source, so a parked file goes onto Finder, Mail, or
+  a browser upload field like any other file.
 - Clear individual items or empty the shelf.
 - **Done when:** I can drag a file from Finder onto the widget, switch apps, and drag
-  it back out into a different window.
+  it back out into a different window. ✅
+
+Implementation notes worth remembering:
+- **You can't hover-to-open while already holding a file.** The collapsed panel sets
+  `ignoresMouseEvents = true` so it doesn't eat menu-bar clicks — and a window that
+  ignores mouse events is not a drag destination either. So the panel has to *open when
+  a drag arrives*, which needs something live to notice it. `DropCatcher` is a
+  notch-sized transparent `NSPanel` one level *below* the main panel: `draggingEntered`
+  switches to the Shelf tab and expands. It accepts drops itself as a fallback, so
+  letting go straight on the notch still works. It only covers the camera housing, so
+  there's nothing underneath for it to block.
+- **QuickLook, not `NSWorkspace.icon`.** `QLThumbnailGenerator` with
+  `representationTypes: .all` renders the actual *contents* — the picture for a PNG,
+  page one of a PDF, a poster frame for video, embedded cover art for an MP3 — and
+  falls back to the file icon by itself. That's what makes bird.jpg show the bird.
+- **One UUID directory per item.** Files are copied to `shelf/<uuid>/<original name>`
+  rather than flattened into one folder, so two files called `screenshot.png` don't
+  collide and dragging back out hands over the real name, not `screenshot-2.png`.
+  Copying (not referencing) means the shelf survives the original being moved or
+  deleted, and emptying the shelf never touches your files. The shelf reloads from
+  disk on launch — it's just whatever is in that directory.
+- The pasteboard hands over a file URL as **bytes**, so it's
+  `URL(dataRepresentation:relativeTo:)` on the result of `loadDataRepresentation`,
+  not a path string.
+- `ShelfStore` is `@MainActor`, which cascaded: `NotchController`, `AppDelegate`, and
+  the top-level code in `main.swift` all had to say they're on the main actor too
+  (`MainActor.assumeIsolated` for the last one, since top-level code isn't isolated
+  under the Swift 5 language mode).
 
 ### M5 — Dictation
 - Global hold-to-talk hotkey (⌃⌥).

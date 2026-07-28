@@ -6,6 +6,7 @@ import Combine
 enum WidgetTab: String, CaseIterable {
     case agents
     case music
+    case shelf
 }
 
 // Expanded / collapsed and which page is showing, observed by the SwiftUI content.
@@ -21,14 +22,17 @@ final class NotchState: ObservableObject {
 // window that ignores mouse events gets no tracking callbacks. Monitors do the work;
 // a slow timer runs only while expanded as a safety net for cursor moves the monitors
 // miss (e.g. the pointer leaving via another app's window).
+@MainActor
 final class NotchController {
     private let store = SessionStore()
     private let media = NowPlayingStore()
+    private let shelf = ShelfStore()
     private let state = NotchState()
     private var metrics = NotchMetrics.current()
     private var panel: NotchPanel?
     private var hosting: NSHostingView<AnyView>?
     private var watcher: SessionWatcher?
+    private var catcher: DropCatcher?
 
     private var globalMonitor: Any?
     private var localMonitor: Any?
@@ -39,6 +43,7 @@ final class NotchController {
             ContentView(metrics: metrics)
                 .environmentObject(store)
                 .environmentObject(media)
+                .environmentObject(shelf)
                 .environmentObject(state)
         )
     }
@@ -56,6 +61,14 @@ final class NotchController {
         }
         watcher?.start()
         media.start()
+
+        let catcherView = DropCatcherView(frame: .zero)
+        catcherView.onDragEnter = { [weak self] in self?.dragArrived() }
+        catcherView.onDrop = { [weak self] urls in
+            guard let self = self else { return }
+            urls.forEach { self.shelf.add($0) }
+        }
+        catcher = DropCatcher(metrics: metrics, view: catcherView)
 
         let events: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .rightMouseDragged]
         globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: events) { [weak self] _ in
@@ -87,6 +100,14 @@ final class NotchController {
         metrics = NotchMetrics.current()
         hosting?.rootView = makeRoot()
         panel?.place(using: metrics)
+        catcher?.place(using: metrics)
+    }
+
+    // A file is being dragged over the notch: open on the Shelf so there's somewhere to
+    // let go of it. The panel takes over as the drop target once it's covering us.
+    private func dragArrived() {
+        state.tab = .shelf
+        setExpanded(true)
     }
 
     private func evaluateCursor() {
