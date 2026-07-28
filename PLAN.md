@@ -1,4 +1,4 @@
-# Fetch Clone — Build Plan
+# Vibe Widget — Build Plan
 
 A personal macOS notch/menu-bar widget that monitors local Claude Code and Codex
 sessions, with a second tab that monitors and controls whatever music/video is
@@ -69,7 +69,7 @@ Built as a Swift Package so the terminal is the build tool — ideal for VS Code
 ## 4. Architecture
 
 ```
-FetchClone (SwiftUI App)
+VibeWidget (SwiftUI App)
 ├── App entry (@main)          - owns the NSPanel, positions it under the notch
 ├── NotchWindow (AppKit)       - borderless, floating, non-activating panel
 ├── UI (SwiftUI)
@@ -205,7 +205,7 @@ Implementation notes worth remembering:
   identical to the app being closed. Use `playState` / `trk`, never two-letter names.
 - Related: don't hand-write the long `a & "~|~" & b` return line with `¬` continuations.
   `AppleScriptBridge.join` emits it as one line from a Swift array instead.
-- Set `FETCHCLONE_DEBUG=1` to print script errors to stderr (each distinct code once).
+- Set `VIBEWIDGET_DEBUG=1` to print script errors to stderr (each distinct code once).
   Without it a denied permission and a syntax error both look like silence.
 - AppleScript formats reals with the *system* decimal separator, so "3,07" comes back on
   a comma locale. `AppleScriptBridge.number` normalizes before `Double()`.
@@ -226,7 +226,7 @@ Implementation notes worth remembering:
 - Third tab: a horizontal row of "parked" items, each a content thumbnail plus its
   filename, with an ✕ on hover.
 - **Drop in:** dropping files copies them into
-  `~/Library/Application Support/FetchClone/shelf/` and shows a thumbnail.
+  `~/Library/Application Support/VibeWidget/shelf/` and shows a thumbnail.
 - **Drag out:** each tile is a drag source, so a parked file goes onto Finder, Mail, or
   a browser upload field like any other file.
 - Clear individual items or empty the shelf.
@@ -355,7 +355,9 @@ I can lean on my existing SwiftUI knowledge for the views; the above is the new 
 
 ## 12. Open decisions (resolve as we go)
 
-- [ ] App name (working: "fetch-clone" — pick a real one).
+- [x] App name: **Vibe Widget**. One word — `VibeWidget` — wherever a name can't have a
+      space: the SPM target, the binary, `dev.vibewidget.*` queue labels,
+      `VIBEWIDGET_DEBUG`, and `~/Library/Application Support/VibeWidget/`.
 - [ ] macOS deployment target (after checking my version).
 - [ ] Codex transcript location + schema.
 - [ ] Whether to attempt inline replies in v1 or defer.

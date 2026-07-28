@@ -44,8 +44,10 @@ tail -5 "$f" | python3 -m json.tool 2>/dev/null || tail -5 "$f"
       Not required to start; do it when convenient.
 
 ## Decisions to have an answer for (I'll ask before scaffolding)
-- [ ] App name (working name: "fetch-clone").
-- [ ] Keep the repo at `~/projects/fetch-clone`? (yes unless you say otherwise)
+- [x] App name: **Vibe Widget** (`VibeWidget` as the SPM target and everywhere a name
+      has to be one word).
+- [ ] Keep the repo at `~/projects/fetch-clone`? Directory and GitHub repo still carry
+      the old working name.
 
 When steps 1–3 are done, tell me and I'll scaffold Milestone M1 (the notch window
 with a live status dot) as a real Xcode project you open and Run.

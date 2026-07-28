@@ -11,7 +11,7 @@ import AppKit
 //
 // PERMISSION: the first call triggers the macOS Automation (Apple Events) prompt. Run
 // from `swift run` and the prompt is attributed to the terminal / VS Code, not to
-// FetchClone — see PLAN.md §7. Once this ships as a real .app it needs
+// Vibe Widget — see PLAN.md §7. Once this ships as a real .app it needs
 // NSAppleEventsUsageDescription in its Info.plist.
 final class AppleScriptBridge {
     static let shared = AppleScriptBridge()
@@ -19,13 +19,13 @@ final class AppleScriptBridge {
     // Field separator inside script return values. Unlikely to appear in a track name.
     static let separator = "~|~"
 
-    let queue = DispatchQueue(label: "dev.fetchclone.applescript")
+    let queue = DispatchQueue(label: "dev.vibewidget.applescript")
     private var cache: [String: NSAppleScript] = [:]
 
-    // Set FETCHCLONE_DEBUG=1 to print script failures. Off by default so the release
+    // Set VIBEWIDGET_DEBUG=1 to print script failures. Off by default so the release
     // binary stays quiet, but "denied Automation" and "nothing playing" look identical
     // from the UI, and that's exactly the bug you can't diagnose without this.
-    private let debug = ProcessInfo.processInfo.environment["FETCHCLONE_DEBUG"] == "1"
+    private let debug = ProcessInfo.processInfo.environment["VIBEWIDGET_DEBUG"] == "1"
 
     // The same failure repeats every poll. Log each distinct one once.
     private var loggedErrors: Set<Int> = []
@@ -70,7 +70,7 @@ final class AppleScriptBridge {
         guard debug, loggedErrors.insert(code).inserted else { return }
         let message = (error[NSAppleScript.errorMessage] as? String) ?? "unknown"
         FileHandle.standardError.write(
-            Data("[FetchClone] AppleScript error \(code): \(message)\n".utf8))
+            Data("[VibeWidget] AppleScript error \(code): \(message)\n".utf8))
     }
 
     func runForString(_ source: String) -> String? {

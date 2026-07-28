@@ -36,7 +36,7 @@ final class ShelfStore: ObservableObject {
     init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory,
                                                in: .userDomainMask)[0]
-        root = support.appendingPathComponent("FetchClone/shelf", isDirectory: true)
+        root = support.appendingPathComponent("VibeWidget/shelf", isDirectory: true)
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         load()
     }
