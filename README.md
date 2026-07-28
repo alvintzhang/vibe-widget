@@ -1,4 +1,4 @@
-# FetchClone
+# Vibe Widget
 
 A personal macOS notch/menu-bar widget that monitors local Claude Code / Codex
 sessions and what's playing, with a drag-and-drop file shelf.
@@ -27,7 +27,7 @@ Drag a file toward the notch and the panel drops open on the Shelf by itself —
 hover first when your hand is already holding something, so a drag arriving is what
 triggers it. Let go anywhere over the panel, or straight onto the notch.
 
-Files are **copied** into `~/Library/Application Support/FetchClone/shelf/`, so the shelf
+Files are **copied** into `~/Library/Application Support/VibeWidget/shelf/`, so the shelf
 keeps working after you move or delete the original, and clearing the shelf never touches
 your own files. It reloads from that folder on launch — whatever's parked stays parked
 across restarts.
@@ -37,7 +37,7 @@ and reading system audio means ScreenCaptureKit plus a Screen Recording prompt. 
 tracks play/pause honestly; it doesn't track the music.
 
 If the page says "Nothing playing" while something clearly is, run with
-`FETCHCLONE_DEBUG=1` to print the underlying AppleScript error.
+`VIBEWIDGET_DEBUG=1` to print the underlying AppleScript error.
 
 ### Automation permission
 
@@ -87,7 +87,7 @@ dictation and music tabs). Recommended VS Code extensions are in
 ## Project layout
 
 ```
-Sources/FetchClone/
+Sources/VibeWidget/
   main.swift            - entry point, runs as an accessory app (no Dock icon)
   AppDelegate.swift     - thin shell around NotchController
   NotchController.swift - owns the panel, hover detection, expand/collapse state

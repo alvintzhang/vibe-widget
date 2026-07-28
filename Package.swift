@@ -1,18 +1,18 @@
 // swift-tools-version: 5.9
 import PackageDescription
 
-// Swift Package for FetchClone (Milestone M1).
+// Swift Package for Vibe Widget.
 // Build/run from the terminal:  swift run
 // Or open Package.swift in Xcode and press Run.
 let package = Package(
-    name: "FetchClone",
+    name: "VibeWidget",
     platforms: [
         .macOS(.v13)
     ],
     targets: [
         .executableTarget(
-            name: "FetchClone",
-            path: "Sources/FetchClone"
+            name: "VibeWidget",
+            path: "Sources/VibeWidget"
         )
     ]
 )

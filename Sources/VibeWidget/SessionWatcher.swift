@@ -8,7 +8,7 @@ final class SessionWatcher {
     private var stream: FSEventStreamRef?
     private let path: String
     private let onChange: () -> Void
-    private let queue = DispatchQueue(label: "dev.fetchclone.fsevents")
+    private let queue = DispatchQueue(label: "dev.vibewidget.fsevents")
 
     init(path: String, onChange: @escaping () -> Void) {
         self.path = path
