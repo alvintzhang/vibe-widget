@@ -1,6 +1,7 @@
 import AppKit
 
 // Thin shell: NotchController owns the panel, hover handling, and the watcher.
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let controller = NotchController()
 

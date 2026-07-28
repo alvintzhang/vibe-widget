@@ -12,6 +12,7 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject var store: SessionStore
     @EnvironmentObject var media: NowPlayingStore
+    @EnvironmentObject var shelf: ShelfStore
     @EnvironmentObject var notch: NotchState
     let metrics: NotchMetrics
 
@@ -45,6 +46,7 @@ struct ContentView: View {
 private struct CollapsedView: View {
     @EnvironmentObject var store: SessionStore
     @EnvironmentObject var media: NowPlayingStore
+    @EnvironmentObject var shelf: ShelfStore
     @EnvironmentObject var notch: NotchState
     let metrics: NotchMetrics
 
@@ -71,6 +73,7 @@ private struct CollapsedView: View {
         switch notch.tab {
         case .agents: return store.isAnyWorking
         case .music:  return media.track?.isPlaying ?? false
+        case .shelf:  return false
         }
     }
 
@@ -108,6 +111,18 @@ private struct CollapsedView: View {
                         .foregroundColor(.white.opacity(media.track == nil ? 0.3 : 0.8))
                 }
             }
+
+        case .shelf:
+            HStack(spacing: 4) {
+                if !shelf.items.isEmpty {
+                    Text("\(shelf.items.count)")
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white.opacity(0.75))
+                }
+                Image(systemName: "tray.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundColor(.white.opacity(shelf.items.isEmpty ? 0.3 : 0.8))
+            }
         }
     }
 }
@@ -117,6 +132,7 @@ private struct CollapsedView: View {
 private struct ExpandedView: View {
     @EnvironmentObject var store: SessionStore
     @EnvironmentObject var media: NowPlayingStore
+    @EnvironmentObject var shelf: ShelfStore
     @EnvironmentObject var notch: NotchState
     let metrics: NotchMetrics
 
@@ -132,6 +148,7 @@ private struct ExpandedView: View {
                 switch notch.tab {
                 case .agents: AgentsView(contentHeight: contentHeight)
                 case .music:  NowPlayingView(contentHeight: contentHeight)
+                case .shelf:  ShelfView(contentHeight: contentHeight)
                 }
             }
             .frame(height: contentHeight)
@@ -147,6 +164,7 @@ private struct ExpandedView: View {
             HStack(spacing: 4) {
                 TabButton(tab: .agents, symbol: "chevron.left.forwardslash.chevron.right")
                 TabButton(tab: .music, symbol: "music.note")
+                TabButton(tab: .shelf, symbol: "tray.fill")
                 Spacer(minLength: 0)
             }
             .padding(.leading, 14)
@@ -178,6 +196,9 @@ private struct ExpandedView: View {
             return store.sessions.isEmpty ? "Claude Code" : "\(store.sessions.count) active"
         case .music:
             return media.track?.source.displayName ?? "Spotify · Music"
+        case .shelf:
+            let n = shelf.items.count
+            return n == 0 ? "Shelf" : "\(n) file\(n == 1 ? "" : "s")"
         }
     }
 }
